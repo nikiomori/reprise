@@ -85,6 +85,9 @@ private struct RecordRow: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(model.session == nil ? "Start Recording" : "Stop Recording")
                     Text(status).font(.caption).foregroundStyle(.secondary)
+                    if let participants = model.session?.recording.participants {
+                        ParticipantsLabel(names: participants).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
                 }
                 Spacer(minLength: 0)
                 if let session = model.session {

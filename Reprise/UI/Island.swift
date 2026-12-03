@@ -278,6 +278,14 @@ private struct RecordingContent: View {
                 if saving { Text("Saving…") } else { ElapsedTime(since: model.session?.recording.startedAt ?? .now) }
             }
             .font(.system(.body, design: .rounded).weight(.semibold))
+            if stoppable, let participants = model.session?.recording.participants {
+                ParticipantsLabel(names: participants)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: 200)
+                    .transition(.opacity)
+            }
             if stoppable {
                 Button(action: model.mark) {
                     Image(systemName: "flag.fill").font(.caption)
@@ -532,6 +540,18 @@ struct AppIcon: View {
             .resizable()
             .frame(width: size, height: size)
             .accessibilityHidden(true) // decoration beside the text that names the app or the call
+    }
+}
+
+/// Who else was invited to the call's calendar event: in the island, the menu and the library.
+struct ParticipantsLabel: View {
+    let names: [String]
+
+    var body: some View {
+        let everyone = names.formatted(.list(type: .and))
+        Label(everyone, systemImage: "person.2")
+            .help(everyone)
+            .accessibilityLabel(String(localized: "Participants: \(everyone)"))
     }
 }
 
