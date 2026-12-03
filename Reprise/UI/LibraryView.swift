@@ -9,6 +9,8 @@ struct LibraryView: View {
     @FocusState private var searchFocused: Bool
     @State private var dropping = false
     @State private var favoritesOnly = false
+    /// Only the calls with this participant.
+    @State private var person: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.undoManager) private var undoManager
 
@@ -50,17 +52,38 @@ struct LibraryView: View {
             .onDeleteCommand { if let selected { model.delete(selected, shown: shown, undo: undoManager) } }
             .overlay {
                 if !model.store.recordings.isEmpty, sections.isEmpty {
-                    if search.isEmpty { // only Favorites shown, and there are none
-                        ContentUnavailableView("No Favorites", systemImage: "star", description: Text("Calls you add to Favorites appear here."))
-                    } else {
+                    if !search.isEmpty {
                         ContentUnavailableView.search(text: search)
+                    } else if let person { // none of their calls is a favorite, or their calls are in the Trash
+                        ContentUnavailableView(favoritesOnly ? "No Favorite Calls with \(person)" : "No Calls with \(person)", systemImage: "person.2")
+                    } else { // only Favorites shown, and there are none
+                        ContentUnavailableView("No Favorites", systemImage: "star", description: Text("Calls you add to Favorites appear here."))
                     }
                 }
             }
             .toolbar {
-                // As Mail filters a mailbox, and together with the search.
-                Toggle("Show Only Favorites", systemImage: "line.3.horizontal.decrease", isOn: $favoritesOnly)
-                    .help("Show only favorites")
+                // As Mail filters a mailbox, and together with the search: a click shows only
+                // Favorites, or everything again; the menu picks whose calls.
+                let filtered = favoritesOnly || person != nil
+                Menu {
+                    Toggle("Favorites", systemImage: "star", isOn: $favoritesOnly)
+                    let people = people
+                    if !people.isEmpty {
+                        Section("Participants") {
+                            Picker("Participant", selection: $person) {
+                                Text("Anyone").tag(String?.none)
+                                ForEach(people, id: \.self) { Text($0).tag(Optional($0)) }
+                            }
+                            .pickerStyle(.inline)
+                            .labelsHidden()
+                        }
+                    }
+                } label: {
+                    Label("Filter", systemImage: filtered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+                } primaryAction: {
+                    if filtered { (favoritesOnly, person) = (false, nil) } else { favoritesOnly = true }
+                }
+                .help(filtered ? "Show all calls" : "Show only favorites")
             }
             // A recording made elsewhere, dropped from Finder, becomes a call of its own.
             .dropDestination(for: URL.self) { files, _ in model.add(files) }
@@ -118,12 +141,20 @@ struct LibraryView: View {
         return style
     }()
 
+    // ponytail: one menu item per person; a search field in the menu if libraries outgrow it.
+    /// Everyone the calls were with, as their calendar events name them, for the filter.
+    private var people: [String] {
+        Set(model.store.recordings.flatMap { $0.participants ?? [] }).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
     private var sections: [(title: String, recordings: [Recording])] {
         let calendar = Calendar.current
-        let matches = model.store.recordings.filter {
-            (!favoritesOnly || $0.favorite == true) && (search.isEmpty || $0.title.localizedStandardContains(search)
-                || ($0.participants ?? []).contains { $0.localizedStandardContains(search) }
-                || (model.store.transcript(of: $0)?.localizedStandardContains(search) ?? false))
+        let matches = model.store.recordings.filter { recording in
+            (!favoritesOnly || recording.favorite == true)
+                && (person.map { recording.participants?.contains($0) == true } ?? true)
+                && (search.isEmpty || recording.title.localizedStandardContains(search)
+                    || (recording.participants ?? []).contains { $0.localizedStandardContains(search) }
+                    || (model.store.transcript(of: recording)?.localizedStandardContains(search) ?? false))
         }
         let grouped = Dictionary(grouping: matches) { calendar.startOfDay(for: $0.startedAt) }
         return grouped.keys.sorted(by: >).map { day in

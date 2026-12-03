@@ -223,6 +223,16 @@
         }
       }
     },
+    "Anyone" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        }
+      }
+    },
     "App" : {
       "localizations" : {
         "ru" : {
@@ -649,12 +659,32 @@
         }
       }
     },
+    "Favorites" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избранное"
+          }
+        }
+      }
+    },
     "Files: `%@`" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файлы: `%@`"
+          }
+        }
+      }
+    },
+    "Filter" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтр"
           }
         }
       }
@@ -1098,6 +1128,26 @@
         }
       }
     },
+    "No Calls with %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет звонков с участником %@"
+          }
+        }
+      }
+    },
+    "No Favorite Calls with %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет избранных звонков с участником %@"
+          }
+        }
+      }
+    },
     "No Favorites" : {
       "localizations" : {
         "ru" : {
@@ -1324,6 +1374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Собеседники"
+          }
+        }
+      }
+    },
+    "Participant" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участник"
           }
         }
       }
@@ -1944,12 +2004,12 @@
         }
       }
     },
-    "Show Only Favorites" : {
+    "Show all calls" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Только избранное"
+            "value" : "Показывать все звонки"
           }
         }
       }
